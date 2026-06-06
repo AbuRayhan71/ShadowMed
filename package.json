@@ -1,0 +1,19 @@
+{
+  "name": "med-assist-shadow",
+  "version": "1.0.0",
+  "description": "Real-time AI Clinical Co-Pilot and Shadow Assistant for Mental Health Therapists",
+  "main": "app.js",
+  "scripts": {
+    "dev": "npx -y serve ./",
+    "start": "npx -y serve ./"
+  },
+  "keywords": [
+    "clinical-copilot",
+    "mental-health",
+    "real-time",
+    "triage",
+    "sentiment-analysis"
+  ],
+  "author": "Med-Assist Shadow Team",
+  "license": "UNLICENSED"
+}

@@ -1,0 +1,527 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="description" content="Med-Assist Shadow - Real-time AI Clinical Co-Pilot and Real-Time Shadow Assistant for mental health therapists. ATS compliant triage and behavioral analysis.">
+  <title>Med-Assist Shadow // AI Clinical Co-Pilot</title>
+  <!-- Google Fonts -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@300;400;500&family=Outfit:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+  <!-- Google Material Icons -->
+  <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:opsz,wght,FILL,GRAD@20..48,100..700,0..1,-50..200" rel="stylesheet" />
+  <!-- Custom CSS -->
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+
+  <!-- Background Ambient Glows -->
+  <div class="ambient-glow glow-1"></div>
+  <div class="ambient-glow glow-2"></div>
+  <div class="ambient-glow glow-3"></div>
+
+  <div class="dashboard-wrapper">
+    <!-- TOP HEADER -->
+    <header class="app-header">
+      <div class="brand-section">
+        <div class="logo-orb">
+          <span class="material-symbols-outlined icon-glow">shield_with_heart</span>
+        </div>
+        <div class="brand-text">
+          <h1>MED-ASSIST <span class="accent-text">SHADOW</span></h1>
+          <span class="subtitle">AI Clinical Co-Pilot &amp; Shadow Assistant</span>
+        </div>
+      </div>
+      
+      <div class="connection-status-bar">
+        <div class="status-indicator online">
+          <span class="pulse-dot"></span>
+          <span>EHR SECURE SYNC</span>
+        </div>
+        <div class="divider"></div>
+        <div class="encryption-badge">
+          <span class="material-symbols-outlined">verified_user</span>
+          <span>HIPAA COMPLIANT (256-BIT)</span>
+        </div>
+        <div class="divider"></div>
+        <div class="session-timer">
+          <span class="material-symbols-outlined">pace</span>
+          <span id="session-time">00:00</span>
+        </div>
+      </div>
+
+      <div class="header-controls">
+        <label for="patient-selector" class="sr-only">Select Patient Profile</label>
+        <select id="patient-selector" class="custom-select">
+          <!-- Populated by JS -->
+        </select>
+        <button id="theme-toggle-btn" class="btn btn-glass" title="Toggle Light/Dark Theme">
+          <span class="material-symbols-outlined" id="theme-toggle-icon">light_mode</span>
+        </button>
+        <button id="settings-btn" class="btn btn-glass" title="Live API &amp; Settings">
+          <span class="material-symbols-outlined">settings</span>
+        </button>
+      </div>
+    </header>
+
+    <!-- MAIN GRID CONTAINER -->
+    <main class="dashboard-grid">
+
+      <!-- LEFT COLUMN: PATIENT PROFILE & EHR HISTORICAL DATA -->
+      <section class="grid-panel ehr-panel" aria-labelledby="ehr-title">
+        <div class="panel-header">
+          <span class="material-symbols-outlined">folder_shared</span>
+          <h2 id="ehr-title">Patient EHR Context</h2>
+          <span class="badge badge-pulse">SECURE</span>
+        </div>
+        
+        <div class="panel-content scrollable">
+          <!-- Patient Profile Info Card -->
+          <div class="patient-profile-card">
+            <div class="profile-main">
+              <div class="avatar-container">
+                <span class="material-symbols-outlined avatar-placeholder">patient_list</span>
+              </div>
+              <div class="profile-details">
+                <h3 id="patient-name">--</h3>
+                <p id="patient-meta">-- years | --</p>
+                <div class="patient-id-badge" id="patient-id">PAT-XXXX</div>
+              </div>
+            </div>
+            
+            <div class="clinical-indices">
+              <div class="index-box">
+                <span class="index-label">Baseline Triage</span>
+                <span class="index-value" id="baseline-triage">--</span>
+              </div>
+              <div class="index-box">
+                <span class="index-label">Compliance</span>
+                <span class="index-value" id="med-compliance">95%</span>
+              </div>
+            </div>
+          </div>
+
+          <!-- Diagnoses & Medications -->
+          <div class="ehr-section">
+            <h4>Clinical Diagnoses</h4>
+            <ul class="diagnosis-list" id="patient-diagnoses">
+              <li>--</li>
+            </ul>
+          </div>
+
+          <div class="ehr-section">
+            <h4>Active Medication Regimen</h4>
+            <ul class="medication-list" id="patient-medications">
+              <li>--</li>
+            </ul>
+          </div>
+
+          <!-- Triggers -->
+          <div class="ehr-section">
+            <h4>Behavioral &amp; Situational Triggers</h4>
+            <div class="trigger-tags" id="patient-triggers">
+              <!-- Populated by JS -->
+            </div>
+          </div>
+
+          <!-- Safety Plan -->
+          <div class="ehr-section safety-plan-box">
+            <div class="safety-title">
+              <span class="material-symbols-outlined text-red">local_police</span>
+              <h4>Crisis Safety Protocol</h4>
+            </div>
+            <div class="safety-content">
+              <p><strong>Grounding:</strong> <span id="safety-grounding">--</span></p>
+              <p><strong>De-escalation:</strong> <span id="safety-deescalation">--</span></p>
+              <p><strong>Crisis Line:</strong> <span id="safety-crisis">--</span></p>
+              <p><strong>Emergency Contact:</strong> <span id="safety-contact">--</span></p>
+            </div>
+          </div>
+
+          <!-- Past History Logs -->
+          <div class="ehr-section">
+            <h4>Recent Clinical Logs</h4>
+            <div class="history-timeline" id="patient-history">
+              <!-- Populated by JS -->
+            </div>
+          </div>
+
+        </div>
+      </section>
+
+
+      <!-- CENTER COLUMN: CORE CHATBOT / CO-PILOT WITH VOICE ANIMATION -->
+      <section class="grid-panel core-pilot-panel" aria-labelledby="copilot-title">
+        <div class="panel-header text-center">
+          <span class="material-symbols-outlined color-purple">graphic_eq</span>
+          <h2 id="copilot-title">Active Shadow Monitoring</h2>
+          <span class="pulse-indicator-ring"></span>
+        </div>
+
+        <div class="panel-content core-body">
+          
+          <!-- Simulation Selection HUD -->
+          <div class="scenario-selector-panel">
+            <div class="scenario-grid-row">
+              <div class="hud-col">
+                <label for="scenario-selector" class="hud-label">Select Simulation Case Scenario</label>
+                <select id="scenario-selector" class="custom-select scenario-select">
+                  <option value="cat5">Case 1: Sarah Jenkins - Routine Follow-up (ATS Category 5)</option>
+                  <option value="cat4">Case 2: Michael Chen - Prazosin Adjustment (ATS Category 4)</option>
+                  <option value="cat3">Case 3: Sarah Jenkins - Acute Situational Panic (ATS Category 3)</option>
+                  <option value="cat2">Case 4: Elena Rostova - Interpersonal Conflict &amp; BPD Crisis (ATS Category 2)</option>
+                  <option value="cat1">Case 5: Marcus Vance - Severe Psychosis &amp; Self-Harm Crisis (ATS Category 1)</option>
+                </select>
+              </div>
+              <div class="hud-col">
+                <label for="voice-selector" class="hud-label">Select Voice (TTS)</label>
+                <select id="voice-selector" class="custom-select voice-select">
+                  <option value="default">Detecting System Voices...</option>
+                </select>
+              </div>
+            </div>
+            <div class="scenario-buttons-row">
+              <button id="btn-load-scenario" class="btn btn-primary btn-sm">
+                <span class="material-symbols-outlined">play_circle</span> Load Case
+              </button>
+            </div>
+          </div>
+
+          <!-- WAVEFORM CHATBOT CONTAINER -->
+          <div class="visualizer-container-outer">
+            <!-- Neon Glowing Orbit Circles -->
+            <div class="orbit-circle ring-outer"></div>
+            <div class="orbit-circle ring-middle"></div>
+            <div class="orbit-circle ring-inner"></div>
+
+            <div class="visualizer-core">
+              <!-- Waveform Canvas -->
+              <canvas id="waveform-canvas"></canvas>
+              
+              <!-- Centered Microphone Orb / Waveform Hub -->
+              <div class="mic-hub-orb" id="mic-toggle-btn" title="Toggle Therapist Live Mic Input" role="button" tabindex="0">
+                <div class="orb-inner">
+                  <span class="material-symbols-outlined" id="mic-icon">mic</span>
+                  <div class="ripple-wave"></div>
+                </div>
+              </div>
+            </div>
+
+            <!-- Listening Indicator HUD -->
+            <div class="visualizer-hud">
+              <span id="visualizer-status">SHADOW IDLE</span>
+              <span class="sound-pacing" id="vocal-pacing-tag">-- WPM</span>
+            </div>
+          </div>
+
+          <!-- AUDIO CONTROLLER FOOTER -->
+          <div class="simulation-hud-footer">
+            <div class="hud-buttons">
+              <button id="btn-play-session" class="btn btn-secondary" disabled>
+                <span class="material-symbols-outlined">play_arrow</span> Start Session Audio
+              </button>
+              <button id="btn-pause-session" class="btn btn-glass" disabled>
+                <span class="material-symbols-outlined">pause</span> Pause
+              </button>
+              <button id="btn-reset-session" class="btn btn-glass">
+                <span class="material-symbols-outlined">replay</span> Reset
+              </button>
+            </div>
+            
+            <div class="audio-feedback-stats">
+              <div class="stat-badge">
+                <span class="stat-lbl">Latency</span>
+                <span class="stat-val">12ms</span>
+              </div>
+              <div class="stat-badge">
+                <span class="stat-lbl">Loss</span>
+                <span class="stat-val">0.0%</span>
+              </div>
+              <div class="stat-badge">
+                <span class="stat-lbl">Voice Mode</span>
+                <span class="stat-val" id="mode-val">SIMULATOR</span>
+              </div>
+            </div>
+          </div>
+
+        </div>
+      </section>
+
+
+      <!-- RIGHT COLUMN: CLINICAL DIAGNOSTICS & COGNITIVE SUGGESTIONS -->
+      <section class="grid-panel diagnostics-panel" aria-labelledby="diagnostics-title">
+        <div class="panel-header">
+          <span class="material-symbols-outlined">analytics</span>
+          <h2 id="diagnostics-title">Real-Time Clinical Insights</h2>
+        </div>
+
+        <div class="panel-content scrollable">
+          
+          <!-- ZONE 1: TRIAGE SCALE (ATS COMPLIANT) -->
+          <div class="diagnostic-zone zone-triage">
+            <div class="zone-title-bar">
+              <div class="zone-tag">[TRIAGE SCALE]</div>
+              <span class="badge badge-outline">ATS-COMPLIANT</span>
+            </div>
+
+            <div class="triage-status-display">
+              <div class="ats-level-badge" id="ats-badge">
+                <span class="ats-lbl">ATS LEVEL</span>
+                <span class="ats-val" id="ats-level-val">CAT 5</span>
+              </div>
+              <div class="risk-score-display">
+                <div class="risk-circle-gauge">
+                  <svg class="progress-ring" width="80" height="80">
+                    <circle class="progress-ring__circle-bg" stroke="rgba(255,255,255,0.05)" stroke-width="6" fill="transparent" r="34" cx="40" cy="40"/>
+                    <circle id="risk-progress" class="progress-ring__circle" stroke="#10b981" stroke-width="6" fill="transparent" r="34" cx="40" cy="40"/>
+                  </svg>
+                  <div class="risk-percentage" id="risk-score-val">0%</div>
+                </div>
+                <span class="risk-lbl">Active Risk Score</span>
+              </div>
+            </div>
+
+            <div class="justification-box">
+              <h5>Clinical Justification</h5>
+              <p id="triage-justification">No dialogue analyzed yet. Select a patient scenario and start the audio player or enable your microphone to begin real-time session tracking.</p>
+            </div>
+          </div>
+
+
+          <!-- ZONE 2: LIVE SENTIMENT & BEHAVIORAL PROFILE -->
+          <div class="diagnostic-zone zone-sentiment">
+            <div class="zone-title-bar">
+              <div class="zone-tag">[LIVE SENTIMENT]</div>
+              <span class="badge badge-outline">BEHAVIORAL</span>
+            </div>
+
+            <div class="sentiment-metrics-grid">
+              
+              <!-- Anxious -->
+              <div class="metric-progress-item">
+                <div class="metric-labels">
+                  <span>Anxious</span>
+                  <span id="val-anxious">0%</span>
+                </div>
+                <div class="progress-bar-track">
+                  <div class="progress-bar-fill fill-anxious" id="bar-anxious" style="width: 0%"></div>
+                </div>
+              </div>
+
+              <!-- Guarded -->
+              <div class="metric-progress-item">
+                <div class="metric-labels">
+                  <span>Guarded</span>
+                  <span id="val-guarded">0%</span>
+                </div>
+                <div class="progress-bar-track">
+                  <div class="progress-bar-fill fill-guarded" id="bar-guarded" style="width: 0%"></div>
+                </div>
+              </div>
+
+              <!-- Depressed -->
+              <div class="metric-progress-item">
+                <div class="metric-labels">
+                  <span>Depressed / Low Affect</span>
+                  <span id="val-depressed">0%</span>
+                </div>
+                <div class="progress-bar-track">
+                  <div class="progress-bar-fill fill-depressed" id="bar-depressed" style="width: 0%"></div>
+                </div>
+              </div>
+
+              <!-- Confused -->
+              <div class="metric-progress-item">
+                <div class="metric-labels">
+                  <span>Confused</span>
+                  <span id="val-confused">0%</span>
+                </div>
+                <div class="progress-bar-track">
+                  <div class="progress-bar-fill fill-confused" id="bar-confused" style="width: 0%"></div>
+                </div>
+              </div>
+
+              <!-- Aggressive / Hostile -->
+              <div class="metric-progress-item">
+                <div class="metric-labels">
+                  <span>Aggressive</span>
+                  <span id="val-aggressive">0%</span>
+                </div>
+                <div class="progress-bar-track">
+                  <div class="progress-bar-fill fill-aggressive" id="bar-aggressive" style="width: 0%"></div>
+                </div>
+              </div>
+
+              <!-- Relieved -->
+              <div class="metric-progress-item">
+                <div class="metric-labels">
+                  <span>Relieved</span>
+                  <span id="val-relieved">0%</span>
+                </div>
+                <div class="progress-bar-track">
+                  <div class="progress-bar-fill fill-relieved" id="bar-relieved" style="width: 0%"></div>
+                </div>
+              </div>
+            </div>
+
+            <!-- Speech pacing & Vocal dynamics -->
+            <div class="vocal-dynamics-row">
+              <div class="vocal-card">
+                <span class="vocal-icon material-symbols-outlined">speed</span>
+                <div class="vocal-stats">
+                  <span class="vocal-lbl">Pacing Tracker</span>
+                  <span class="vocal-val" id="speech-pacing-val">--</span>
+                </div>
+              </div>
+              <div class="vocal-card">
+                <span class="vocal-icon material-symbols-outlined">record_voice_over</span>
+                <div class="vocal-stats">
+                  <span class="vocal-lbl">Vocal Pitch Shifts</span>
+                  <span class="vocal-val" id="pitch-shifts-val">--</span>
+                </div>
+              </div>
+            </div>
+
+            <!-- Dialogue Markers & Triggers -->
+            <div class="trigger-warning-box">
+              <h5>Session Marker Alarms</h5>
+              <div class="marker-container" id="sentiment-markers">
+                <span class="marker-empty">No active markers triggered</span>
+              </div>
+            </div>
+          </div>
+
+
+          <!-- ZONE 3: COGNITIVE SUGGESTION SPACE -->
+          <div class="diagnostic-zone zone-suggestions">
+            <div class="zone-title-bar">
+              <div class="zone-tag">[SUGGESTION SPACE]</div>
+              <span class="badge badge-outline">CLINICAL GUIDE</span>
+            </div>
+
+            <div class="suggestions-content">
+              <!-- Immediate Prompt -->
+              <div class="suggestion-card main-prompt">
+                <div class="card-title-bar">
+                  <span class="material-symbols-outlined text-purple">psychology</span>
+                  <h4>Recommended Questioning Strategy</h4>
+                </div>
+                <p class="strategy-type-tag" id="sugg-type">Awaiting interaction...</p>
+                <p class="strategy-desc" id="sugg-desc">Suggestions will appear in real time once the conversation transcript begins feeding data into the clinical analysis engine.</p>
+              </div>
+
+              <!-- Sample Dialogue Probes -->
+              <div class="suggestion-card scripts-card">
+                <div class="card-title-bar">
+                  <span class="material-symbols-outlined text-cyan">chat</span>
+                  <h4>Clinical Dialogue Probes (Try Saying)</h4>
+                </div>
+                <div class="probes-list" id="sugg-probes">
+                  <p class="probe-item"><em>No scripts recommended yet.</em></p>
+                </div>
+              </div>
+
+              <!-- Contextual resource warning -->
+              <div class="suggestion-card resource-card" id="resource-alert-box">
+                <div class="card-title-bar">
+                  <span class="material-symbols-outlined text-amber">info</span>
+                  <h4>Framework &amp; Safety Reminders</h4>
+                </div>
+                <p id="sugg-resources">Keep session notes aligned with standard CBT grounding mechanisms when client exhibits moderate distress levels.</p>
+              </div>
+            </div>
+          </div>
+
+        </div>
+      </section>
+
+    </main>
+
+    <!-- FOOTER: REAL-TIME FEEDBACK TRANSCRIPT -->
+    <footer class="app-transcript-panel" aria-labelledby="transcript-title">
+      <div class="transcript-header">
+        <div class="hdr-left">
+          <span class="material-symbols-outlined recording-indicator-icon">fiber_manual_record</span>
+          <h2 id="transcript-title">Real-Time Dialogue Stream &amp; Sentiment Markers</h2>
+        </div>
+        <div class="hdr-right" style="display: flex; align-items: center; gap: 16px;">
+          <div class="live-speaker-hud-toggle" id="live-speaker-control" style="display: none; align-items: center; gap: 8px;">
+            <span class="speaker-hud-lbl" style="font-size:0.65rem; color:var(--text-muted); font-family:var(--font-mono);">SPEAKER:</span>
+            <div class="speaker-switch-box" style="display: flex; gap: 4px; background: rgba(0,0,0,0.2); padding: 2px; border-radius: 6px;">
+              <button id="btn-speaker-therapist" class="btn btn-sm btn-primary speaker-toggle-btn active-spk" style="padding: 2px 8px; font-size:0.65rem;">THERAPIST (Tab)</button>
+              <button id="btn-speaker-patient" class="btn btn-sm btn-glass speaker-toggle-btn" style="padding: 2px 8px; font-size:0.65rem;">PATIENT</button>
+            </div>
+          </div>
+          <span class="scroll-lock-status">AUTO-SCROLL ENABLED</span>
+        </div>
+      </div>
+      <div class="transcript-viewport" id="transcript-container">
+        <!-- Default text before start -->
+        <div class="transcript-placeholder" id="transcript-placeholder-text">
+          <span class="material-symbols-outlined">record_voice_over</span>
+          <p>Session transcript will stream here in real-time. Start session audio or use your microphone to begin.</p>
+        </div>
+      </div>
+    </footer>
+  </div>
+
+  <!-- Settings & API Config Modal -->
+  <div class="modal-overlay" id="settings-modal" style="display: none;">
+    <div class="modal-content glass-card">
+      <div class="modal-header">
+        <h3><span class="material-symbols-outlined">settings_suggest</span> Med-Assist Settings</h3>
+        <button id="btn-close-settings" class="modal-close-btn">&times;</button>
+      </div>
+      <div class="modal-body">
+        
+        <!-- Live Mode Settings -->
+        <div class="settings-section">
+          <label class="setting-toggle-row">
+            <div class="toggle-lbl-col">
+              <span class="lbl-main">Enable Live AI Mode</span>
+              <span class="lbl-sub">Transcribe session audio using Web Speech and run live diagnostic analysis with Gemini AI</span>
+            </div>
+            <div class="toggle-switch-wrapper">
+              <input type="checkbox" id="live-mode-checkbox">
+              <span class="slider round"></span>
+            </div>
+          </label>
+        </div>
+
+        <!-- Gemini API Key Settings -->
+        <div class="settings-section" id="api-key-section">
+          <label for="api-key-input" class="hud-label">Gemini API Key (Google AI Studio)</label>
+          <div class="api-input-row">
+            <input type="password" id="api-key-input" placeholder="AIzaSy..." class="custom-select api-text-input">
+            <button id="btn-test-api" class="btn btn-glass btn-sm">Test Key</button>
+          </div>
+          <p class="api-help-text">Your API key is stored locally in your browser cache and never sent to any server other than direct Google Gemini APIs.</p>
+          <div class="test-status-box" id="test-status">
+            <!-- Testing state placeholder -->
+          </div>
+        </div>
+
+        <div class="settings-section">
+          <h4>Vocal Analysis Options</h4>
+          <label class="setting-toggle-row item-small">
+            <span>Continuous Audio Visualization</span>
+            <input type="checkbox" id="visualizer-checkbox" checked>
+          </label>
+        </div>
+
+      </div>
+      <div class="modal-footer">
+        <button id="btn-save-settings" class="btn btn-primary">Save Settings</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Simulated Patient Voices Container (for speech synthesis) -->
+  <div class="voice-loader-indicator" id="voice-synthesis-status"></div>
+
+  <!-- Scripts -->
+  <script src="patients.js"></script>
+  <script src="app.js"></script>
+</body>
+</html>
